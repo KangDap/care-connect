@@ -1,8 +1,14 @@
 import { ApiError, Errors } from '@/lib/error';
 
-const AI_SERVICE_URL = (
-  process.env.AI_SERVICE_URL || 'http://localhost:8000'
-).replace(/\/+$/, '');
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
+const AI_SERVICE_URL = trimTrailingSlashes(
+  process.env.AI_SERVICE_URL || 'http://localhost:8000',
+);
 const AI_SERVICE_API_KEY = process.env.AI_SERVICE_API_KEY;
 
 /** Send a server-side request to the private FastAPI service. */
