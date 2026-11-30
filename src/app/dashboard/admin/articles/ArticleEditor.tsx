@@ -39,6 +39,27 @@ import { ARTICLE_CATEGORIES_HREF } from './article-management-tabs';
 
 type ToastState = { show: boolean; msg: string; type: 'success' | 'error' };
 
+function applyArticleSaveFieldErrors(
+  error: unknown,
+  setErrors: React.Dispatch<React.SetStateAction<ArticleFormErrors>>,
+  invalidateCategories: () => void,
+) {
+  if (!isArticleApiError(error)) return;
+  const fieldErrors = error.fieldErrors();
+  const knownFields = new Set(Object.keys(emptyArticleForm()));
+  const mapped: ArticleFormErrors = {};
+  for (const [field, message] of Object.entries(fieldErrors)) {
+    if (knownFields.has(field)) {
+      mapped[field as keyof ArticleFormValues] = message;
+    }
+  }
+  setErrors(mapped);
+
+  if (error.code === 'CONFLICT' || error.code === 'NOT_FOUND') {
+    invalidateCategories();
+  }
+}
+
 const FieldError = ({ message }: { message?: string }) =>
   message ? (
     <p className="mt-1 text-xs font-bold text-red-500" role="alert">
@@ -55,7 +76,9 @@ const CharCount = ({ value, max }: { value: string; max: number }) => (
 );
 
 /** Create/edit form. `articleId` null means create mode. */
-export function ArticleEditor({ articleId }: { articleId: number | null }) {
+export function ArticleEditor({
+  articleId,
+}: Readonly<{ articleId: number | null }>) {
   const isEdit = articleId !== null;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -184,25 +207,13 @@ export function ArticleEditor({ articleId }: { articleId: number | null }) {
       }
     },
     onError: (error) => {
-      if (isArticleApiError(error)) {
-        if (error.status === 401) {
-          router.push('/login');
-          return;
-        }
-        const fieldErrors = error.fieldErrors();
-        const known = Object.keys(emptyArticleForm());
-        const mapped: ArticleFormErrors = {};
-        Object.entries(fieldErrors).forEach(([field, message]) => {
-          if (known.includes(field)) {
-            mapped[field as keyof ArticleFormValues] = message;
-          }
-        });
-        setErrors(mapped);
-        if (error.code === 'CONFLICT' || error.code === 'NOT_FOUND') {
-          // The chosen category may have been deleted meanwhile.
-          queryClient.invalidateQueries({ queryKey: articleKeys.categories });
-        }
+      if (isArticleApiError(error) && error.status === 401) {
+        router.push('/login');
+        return;
       }
+      applyArticleSaveFieldErrors(error, setErrors, () => {
+        queryClient.invalidateQueries({ queryKey: articleKeys.categories });
+      });
       const message = getArticleErrorMessage(
         error,
         'Failed to save the article.',
@@ -262,7 +273,7 @@ export function ArticleEditor({ articleId }: { articleId: number | null }) {
   const noCategories = categoriesQuery.isSuccess && categories.length === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 md:space-y-8">
       <Toast
         show={toast.show}
         msg={toast.msg}
@@ -279,7 +290,7 @@ export function ArticleEditor({ articleId }: { articleId: number | null }) {
             <ArrowLeft size={14} /> Back to Articles
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-black text-[#193c1f] sm:text-[32px]">
+            <h1 className="text-2xl font-black leading-tight tracking-tight text-[#193c1f] sm:text-3xl md:text-[32px]">
               {isEdit ? 'Edit Article' : 'New Article'}
             </h1>
             {isEdit && (

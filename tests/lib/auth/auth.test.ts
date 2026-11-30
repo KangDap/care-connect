@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   admin: vi.fn(() => 'admin-plugin'),
   openAPI: vi.fn(() => 'openapi-plugin'),
   username: vi.fn(() => 'username-plugin'),
+  genericOAuth: vi.fn((options) => options),
 
   sendResetPasswordEmail: vi.fn(),
   sendExistingUserSignUpAttemptEmail: vi.fn(),
@@ -45,6 +46,7 @@ vi.mock('better-auth/plugins', () => ({
   admin: mocks.admin,
   openAPI: mocks.openAPI,
   username: mocks.username,
+  genericOAuth: mocks.genericOAuth,
 }));
 
 vi.mock('@/lib/prisma', () => ({

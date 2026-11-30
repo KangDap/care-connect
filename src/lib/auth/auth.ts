@@ -1,3 +1,6 @@
+import { getPausUserInfo } from '@/lib/auth/paus';
+import { exchangePausToken } from '@/lib/auth/paus-token';
+import { reportAuthError } from '@/lib/auth/reporting';
 import {
   sendExistingUserSignUpAttemptEmail,
   sendResetPasswordEmail,
@@ -6,12 +9,26 @@ import {
 import { prisma } from '@/lib/prisma';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin, openAPI, username } from 'better-auth/plugins';
+import { admin, genericOAuth, openAPI, username } from 'better-auth/plugins';
 
 export const auth = betterAuth({
+  onAPIError: {
+    onError: (error) => {
+      reportAuthError(error);
+    },
+  },
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
+  trustedOrigins: [
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'http://localhost:*',
+    'https://careconnect.fmipa.unpad.ac.id',
+    'https://careconnect.fmipa.stg.unpad.ac.id',
+    'https://*.unpad.ac.id',
+    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+  ],
   user: {
     additionalFields: {
       role: {
@@ -75,7 +92,43 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [admin(), openAPI(), username()],
+  plugins: [
+    admin(),
+    openAPI(),
+    username(),
+    ...(process.env.PAUS_CLIENT_ID
+      ? [
+          genericOAuth({
+            config: [
+              {
+                providerId: 'paus',
+                clientId: process.env.PAUS_CLIENT_ID,
+                clientSecret: process.env.PAUS_CLIENT_SECRET,
+                scopes: ['user.basic'],
+                pkce: false,
+                getToken: exchangePausToken,
+
+                redirectURI: process.env.PAUS_REDIRECT_URI,
+
+                authorizationUrl: process.env.PAUS_AUTHORIZATION_URL,
+
+                tokenUrl: process.env.PAUS_TOKEN_URL,
+
+                userInfoUrl: process.env.PAUS_USER_INFO_URL,
+
+                // Logout ends only the local session; retain the PAuS SSO session.
+                disableProviderLogout: true,
+
+                getUserInfo: async (tokens) =>
+                  tokens.accessToken
+                    ? getPausUserInfo(tokens.accessToken)
+                    : null,
+              },
+            ],
+          }),
+        ]
+      : []),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

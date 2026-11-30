@@ -4,6 +4,7 @@ import { Alert } from '@/components/alert';
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
 import { Modal } from '@/components/modal';
+import { PageHeader } from '@/components/page-header';
 import { Table } from '@/components/table';
 import { Toast } from '@/components/toast';
 import { FileText, Pencil, Trash2 } from 'lucide-react';
@@ -48,6 +49,21 @@ type ReportType = {
 
 type TabType = { label: string; value: string; count: number };
 
+function renderDonationTotal(report: ReportType) {
+  if ((report.donationTotal ?? 0) > 0) {
+    return (
+      <span className="text-green-700 font-bold text-[10px] md:text-xs whitespace-nowrap">
+        {new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          minimumFractionDigits: 0,
+        }).format(report.donationTotal ?? 0)}
+      </span>
+    );
+  }
+  return <span className="text-[#8EA087] text-[10px] md:text-xs">—</span>;
+}
+
 export function ReportClient({
   reports,
   activeTab,
@@ -80,13 +96,6 @@ export function ReportClient({
   const [reportToDelete, setReportToDelete] = useState<number | null>(null);
   const [newStatus, setNewStatus] = useState<string>('PENDING');
 
-  const fmt = (v: number) =>
-    new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(v);
-
   const fmtDate = (d: string) =>
     new Intl.DateTimeFormat('id-ID', {
       day: '2-digit',
@@ -104,7 +113,8 @@ export function ReportClient({
     }
 
     const queryString = params.toString();
-    return `/dashboard/admin/reports${queryString ? `?${queryString}` : ''}`;
+    const querySuffix = queryString ? '?' + queryString : '';
+    return `/dashboard/admin/reports${querySuffix}`;
   };
 
   const filteredReports = useMemo(() => {
@@ -190,7 +200,7 @@ export function ReportClient({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 md:space-y-8">
       <Toast
         show={toastState.show}
         msg={toastState.msg}
@@ -198,21 +208,17 @@ export function ReportClient({
         onClose={() => setToastState({ ...toastState, show: false })}
       />
 
-      <div>
-        <h1 className="text-[32px] font-black text-[#193c1f]">
-          Reports Moderation
-        </h1>
-        <p className="text-[#8ea087] font-medium">
-          Review and manage all incident reports.
-        </p>
-      </div>
+      <PageHeader
+        title="Reports Moderation"
+        description="Review and manage all incident reports."
+      />
 
-      <div className="flex gap-2 flex-wrap items-center">
+      <div className="flex gap-3 flex-wrap items-center">
         {tabs.map((tab) => (
           <Link
             key={tab.value}
             href={buildReportsHref(tab.value)}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all border ${
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all border ${
               activeTab === tab.value
                 ? 'bg-[#193c1f] text-white border-[#193c1f]'
                 : 'bg-white text-[#193c1f] border-[#d0d5cb] hover:border-[#193c1f]'
@@ -396,16 +402,7 @@ export function ReportClient({
                   headerClassName: 'w-[10%] min-w-[90px]',
                   className:
                     'w-[10%] min-w-[90px] align-middle whitespace-nowrap',
-                  cell: (r: ReportType) =>
-                    (r.donationTotal ?? 0) > 0 ? (
-                      <span className="text-green-700 font-bold text-[10px] md:text-xs whitespace-nowrap">
-                        {fmt(r.donationTotal!)}
-                      </span>
-                    ) : (
-                      <span className="text-[#8EA087] text-[10px] md:text-xs">
-                        —
-                      </span>
-                    ),
+                  cell: renderDonationTotal,
                 },
               ]
             : []),

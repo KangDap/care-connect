@@ -185,7 +185,7 @@ class AnalyzeResponse(BaseModel):
     warnings: list[str] | None = None
 
 
-@app.post("/dashboard/admin/ai/analyze", response_model=AnalyzeResponse)
+@app.post("/dashboard/admin/ai/analyze")
 def analyze_reports(
     request: AnalyzeRequest,
 ) -> AnalyzeResponse:
@@ -298,7 +298,7 @@ def analyze_reports(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error during analysis: {e}", exc_info=True)
+        logger.exception("Error during analysis")
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
 
@@ -329,7 +329,7 @@ class ClassifyResponse(BaseModel):
     results: list[ClassifyResultItem]
 
 
-@app.post("/dashboard/admin/ai/classify", response_model=ClassifyResponse)
+@app.post("/dashboard/admin/ai/classify")
 def classify_text(request: ClassifyRequest) -> ClassifyResponse:
     """
     Classify text or reports into predefined categories using TF-IDF + Logistic Regression.
@@ -374,8 +374,8 @@ def classify_text(request: ClassifyRequest) -> ClassifyResponse:
                     probabilities=prob_dict,
                 )
             )
-        except Exception as e:
-            logger.error(f"Error classifying item {item.id}: {e}")
+        except Exception:
+            logger.exception("Error classifying item %s", item.id)
 
     duration_ms = (time.time() - start_time) * 1000
 
