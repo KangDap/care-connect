@@ -8,3 +8,4 @@ data:
   BETTER_AUTH_URL: 'https://careconnect.fmipa.unpad.ac.id'
   NEXT_PUBLIC_PAYMENT_ENABLED: 'false'
   PAYMENT_ENABLED: 'false'
+  AI_SERVICE_URL: 'http://care-connect-ai:8000'

@@ -2,16 +2,22 @@ import { z } from 'zod';
 
 export const classifyItemSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
-  text: z.string().optional(),
-  title: z.string().optional(),
-  description: z.string().optional(),
+  text: z.string().max(20_000).optional(),
+  title: z.string().max(5_000).optional(),
+  description: z.string().max(20_000).optional(),
 });
 
 export const classifyInputSchema = z.object({
-  text: z.string().optional(),
-  items: z.array(classifyItemSchema).optional(),
-  reportIds: z.array(z.union([z.string(), z.number()])).optional(),
-  consultationIds: z.array(z.union([z.string(), z.number()])).optional(),
+  text: z.string().max(20_000).optional(),
+  items: z.array(classifyItemSchema).max(500).optional(),
+  reportIds: z
+    .array(z.union([z.string(), z.number()]))
+    .max(500)
+    .optional(),
+  consultationIds: z
+    .array(z.union([z.string(), z.number()]))
+    .max(500)
+    .optional(),
 });
 
 export type ClassifyInputSchemaType = z.infer<typeof classifyInputSchema>;
