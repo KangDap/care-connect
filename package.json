@@ -2,6 +2,9 @@
   "name": "care-connect",
   "version": "0.1.1",
   "private": true,
+  "overrides": {
+    "cross-spawn": "^7.1.0"
+  },
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
