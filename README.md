@@ -329,6 +329,107 @@ care-connect/
 └── README.md
 ```
 ---
+
+## Cara Menjalankan Aplikasi
+
+### Prasyarat
+
+- Node.js 22 atau lebih baru dan npm
+- Git
+- Database PostgreSQL (Supabase atau PostgreSQL lokal)
+- Python 3.11 (untuk AI service)
+
+> Pengguna macOS: simpan project di luar folder iCloud (misalnya `~/Projects/care-connect`), karena iCloud dapat merusak `node_modules` dan virtual environment Python.
+
+### 1. Clone repository dan install dependencies
+
+```bash
+git clone https://github.com/KangDap/care-connect.git
+cd care-connect
+npm ci
+```
+
+`npm ci` otomatis menjalankan `prisma generate`.
+
+### 2. Siapkan file `.env`
+
+```bash
+cp .env.example .env
+```
+
+Variabel yang wajib diisi untuk menjalankan aplikasi di lokal:
+
+| Variabel | Keterangan |
+|---|---|
+| `DATABASE_URL` | URL PostgreSQL (pooling) |
+| `DIRECT_URL` | URL PostgreSQL langsung, untuk migrasi |
+| `BETTER_AUTH_SECRET` | String acak minimal 32 karakter |
+| `BETTER_AUTH_URL` | `http://localhost:3000` |
+| `NEXT_PUBLIC_REGISTRATION_ENABLED` | `true` (login email/Google) atau `false` (login SSO PAuS) |
+| `NEXT_PUBLIC_PAYMENT_ENABLED` | `true` jika ingin menampilkan fitur donasi |
+| `FILESYSTEM_DISK` | `supabase` (isi `NEXT_PUBLIC_SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY`) atau `s3` (isi variabel `AWS_*`) |
+| `AI_SERVICE_URL` | `http://localhost:8000` |
+| `AI_SERVICE_API_KEY` | Wajib diisi (nilai bebas untuk lokal), jika kosong fitur AI tidak berjalan |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_NAME`, `SEED_ADMIN_PASSWORD` | Data akun admin awal |
+
+Variabel opsional: `SMTP_*`, `GOOGLE_CLIENT_*`, `MIDTRANS_*`, `PAUS_*`.
+
+> File `.env` tidak boleh di-commit.
+
+### 3. Migrasi database dan buat akun admin
+
+```bash
+npx prisma migrate deploy
+node ./prisma/seed.mjs
+```
+
+### 4. Jalankan aplikasi
+
+```bash
+npm run dev
+```
+
+Buka `http://localhost:3000`.
+
+### 5. Jalankan AI Service
+
+Buka terminal baru:
+
+```bash
+cd src/app/ai-services
+python3.11 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python api.py
+```
+
+AI service berjalan di `http://localhost:8000` (cek di `http://localhost:8000/health`).
+
+### Akun Dummy
+
+| Role | Cara mendapatkan |
+|---|---|
+| Admin | Dibuat oleh `seed.mjs` dari variabel `SEED_ADMIN_*` |
+| User | Register di halaman login (`NEXT_PUBLIC_REGISTRATION_ENABLED=true`) |
+| Psychologist | Register seperti user, lalu admin mengubah role menjadi `PSYCHOLOGIST` di Dashboard Admin → Users |
+
+### Menjalankan Test
+
+```bash
+npx vitest run
+npx vitest run --coverage --coverage.reporter=text
+```
+
+Pengecekan sebelum push (sama dengan CI):
+
+```bash
+npm run lint
+npm run format:check
+npx vitest run
+npm run build
+```
+
+---
 ## Continuous Integration Status
 
 CareConnect telah menerapkan **Continuous Integration (CI)** menggunakan GitHub Actions. Setiap perubahan kode yang di-push ke branch `main` atau `dev` akan secara otomatis menjalankan proses validasi project, meliputi:
