@@ -1,6 +1,20 @@
 import { prisma } from '@/lib/prisma';
 
 export class AIRepository {
+  static getReportsForAnalysis(limit = 500) {
+    return prisma.report.findMany({
+      take: Math.min(Math.max(limit, 1), 500),
+      orderBy: { createdAt: 'desc' },
+      // Only send fields required by the NLP/Apriori pipeline.
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+      },
+    });
+  }
+
   static getReportsByIds(reportIds: (string | number)[]) {
     const numericIds = reportIds
       .map((id) =>

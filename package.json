@@ -2,6 +2,9 @@
   "name": "care-connect",
   "version": "0.1.1",
   "private": true,
+  "overrides": {
+    "cross-spawn": "^7.1.0"
+  },
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
@@ -24,6 +27,7 @@
     ]
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
     "@prisma/adapter-pg": "^7.6.0",
     "@prisma/client": "^7.8.0",
     "@sentry/nextjs": "^11.16.0",

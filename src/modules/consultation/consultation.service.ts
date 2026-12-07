@@ -1,7 +1,7 @@
 import type { ConsultationModel } from '@/generated/prisma/models/Consultation';
 import type { ScheduleModel } from '@/generated/prisma/models/Schedule';
 import { ApiError, Errors } from '@/lib/error';
-import { getSupabaseClient } from '@/lib/supabase';
+import { uploadFile } from '@/lib/storage';
 
 import {
   createConsultation as createConsultationRepository,
@@ -50,30 +50,8 @@ export class ConsultationService {
       const { title, nature, description, date, time, isAnonymous, document } =
         validatedData;
       let attachmentUrl = null;
-      const supabase = getSupabaseClient();
-
-      if (document && supabase) {
-        const fileExt = document.name.split('.').pop();
-        const fileName = `${Date.now()}.${fileExt}`;
-
-        const fileData = await document.arrayBuffer();
-
-        const { error } = await supabase.storage
-          .from('consultation-files')
-          .upload(fileName, fileData, {
-            contentType: document.type,
-          });
-
-        if (error) {
-          console.error('File upload error:', error);
-          throw Errors.storage('File upload failed');
-        }
-
-        const { data: publicUrl } = supabase.storage
-          .from('consultation-files')
-          .getPublicUrl(fileName);
-
-        attachmentUrl = publicUrl.publicUrl;
+      if (document) {
+        attachmentUrl = await uploadFile('consultation-files', document);
       }
 
       const slots = await this.getScheduleAvailability(date);

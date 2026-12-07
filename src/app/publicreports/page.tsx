@@ -386,6 +386,7 @@ const PublicReportsContent = () => {
                         <div className="relative h-56 overflow-hidden bg-[#EBE6DE]">
                           {report.coverImageUrl ? (
                             <Image
+                              unoptimized
                               src={report.coverImageUrl}
                               alt={report.title}
                               fill

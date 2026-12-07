@@ -1,7 +1,10 @@
 import { fail, ok } from '@/lib/api-response';
 import { ApiError } from '@/lib/error';
 import { prisma } from '@/lib/prisma';
-import { createChannelSchema } from '@/modules/community-chat/community-chat.schema';
+import {
+  channelCoverUrlSchema,
+  createChannelSchema,
+} from '@/modules/community-chat/community-chat.schema';
 import { CommunityChatService } from '@/modules/community-chat/community-chat.service';
 import { z } from 'zod';
 
@@ -9,7 +12,7 @@ import { requireAdminSession } from '../_shared';
 
 const updateChannelSchema = createChannelSchema.partial().extend({
   description: z.string().max(500).optional().nullable(),
-  coverUrl: z.string().url().optional().nullable().or(z.literal('')),
+  coverUrl: channelCoverUrlSchema.optional().nullable(),
 });
 
 const parsePositiveInt = (value: unknown) => {

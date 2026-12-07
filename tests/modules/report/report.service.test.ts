@@ -262,26 +262,13 @@ describe('ReportService.createReport', () => {
     expect(mocks.addReportEvidences).not.toHaveBeenCalled();
   });
 
-  it('creates report but skips evidence upload when Supabase client is null', async () => {
-    const file = new File(['bukti'], 'bukti.png', {
-      type: 'image/png',
-    });
-
+  it('rejects evidence when storage is not configured instead of silently losing it', async () => {
     mocks.getSupabaseClient.mockReturnValue(null);
-
-    mocks.createReportRepository.mockResolvedValue({
-      id: 10,
-    });
-
-    const result = await ReportService.createReport('user-1', {
-      ...baseInput,
-      evidence: [file],
-    });
-
-    expect(result).toEqual({
-      id: 10,
-    });
-
+    const file = new File(['evidence'], 'evidence.png', { type: 'image/png' });
+    await expect(
+      ReportService.createReport('user-1', { ...baseInput, evidence: [file] }),
+    ).rejects.toMatchObject({ code: 'STORAGE_ERROR' });
+    expect(mocks.createReportRepository).not.toHaveBeenCalled();
     expect(mocks.addReportEvidences).not.toHaveBeenCalled();
   });
 

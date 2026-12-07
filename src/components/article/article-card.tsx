@@ -9,10 +9,15 @@ import { ArticleCover } from './article-cover';
 
 export function ArticleCard({
   article,
-}: Readonly<{ article: ArticleListItem }>) {
+  href,
+}: Readonly<{
+  article: ArticleListItem;
+  /** Link target; defaults to the article detail page. */
+  href?: string;
+}>) {
   return (
     <Link
-      href={`/forums/articles/${article.id}`}
+      href={href ?? `/forums/articles/${article.id}`}
       className="group block h-full no-underline"
     >
       <Card className="flex h-full flex-col rounded-[32px] transition-all duration-500 group-hover:shadow-2xl">

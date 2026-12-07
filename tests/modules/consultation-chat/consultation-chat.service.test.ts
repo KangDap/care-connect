@@ -243,39 +243,18 @@ describe('consultation-chat.service', () => {
     expect(mocks.createConsultationChat).not.toHaveBeenCalled();
   });
 
-  it('sends message without media upload when Supabase client is null', async () => {
-    const media = new File(['image'], 'chat.png', {
-      type: 'image/png',
-    });
-
+  it('rejects media when storage is not configured instead of silently dropping it', async () => {
     mocks.findConsultationParticipant.mockResolvedValue(futureConsultation());
     mocks.getSupabaseClient.mockReturnValue(null);
-    mocks.createConsultationChat.mockResolvedValue({
-      id: 2,
-      content: '',
-      mediaUrl: null,
-    });
-
-    const result = await sendConsultationMessage('user-1', {
-      consultationId: 1,
-      content: '',
-      media,
-    });
-
-    expect(result).toEqual({
-      id: 2,
-      content: '',
-      mediaUrl: null,
-    });
-
-    expect(mocks.createConsultationChat).toHaveBeenCalledWith(
-      1,
-      'user-1',
-      '',
-      false,
-      null,
-      null,
-    );
+    const media = new File(['image'], 'chat.png', { type: 'image/png' });
+    await expect(
+      sendConsultationMessage('user-1', {
+        consultationId: 1,
+        content: '',
+        media,
+      }),
+    ).rejects.toMatchObject({ code: 'STORAGE_ERROR' });
+    expect(mocks.createConsultationChat).not.toHaveBeenCalled();
   });
 
   it('returns consultation messages and isExpired false for active room', async () => {

@@ -182,3 +182,24 @@ describe('Community Chat Schema - joinChannelSchema', () => {
     ).toThrow();
   });
 });
+
+describe('MinIO cover references', () => {
+  it('accepts the stable application URL on channel edits', () => {
+    expect(
+      createChannelSchema.safeParse({
+        name: 'Example',
+        coverUrl:
+          '/api/files/community-chat-profile/11111111-1111-4111-8111-111111111111.png',
+      }).success,
+    ).toBe(true);
+  });
+  it('rejects paths outside channel cover storage', () => {
+    expect(
+      createChannelSchema.safeParse({
+        name: 'Example',
+        coverUrl:
+          '/api/files/reports-evidence/11111111-1111-4111-8111-111111111111.png',
+      }).success,
+    ).toBe(false);
+  });
+});

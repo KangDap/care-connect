@@ -147,6 +147,7 @@ export default function PublicReportDetailPage() {
                 onClick={() => setSelectedImage(coverImage!.fileUrl)}
               >
                 <Image
+                  unoptimized
                   src={coverImage!.fileUrl}
                   alt={report.title}
                   fill
@@ -301,6 +302,7 @@ export default function PublicReportDetailPage() {
             </Button>
             <div className="relative w-full h-[80vh] rounded-2xl overflow-hidden">
               <Image
+                unoptimized
                 src={selectedImage}
                 alt="Evidence"
                 fill

@@ -1,6 +1,6 @@
 import type { ReportModel } from '@/generated/prisma/models/Report';
 import { ApiError, Errors } from '@/lib/error';
-import { getSupabaseClient } from '@/lib/supabase';
+import { uploadFile } from '@/lib/storage';
 
 import {
   addReportEvidences,
@@ -33,46 +33,15 @@ export class ReportService {
       } = validatedData;
 
       const uploadedEvidences: ReportEvidenceInput[] = [];
-      const supabase = getSupabaseClient();
-
-      if (evidence && evidence.length > 0 && supabase) {
+      if (evidence && evidence.length > 0) {
         for (const file of evidence) {
-          try {
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${userId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-            const fileData = await file.arrayBuffer();
-
-            const { error: uploadError } = await supabase.storage
-              .from('reports-evidence')
-              .upload(fileName, fileData, {
-                contentType: file.type,
-              });
-
-            if (uploadError) {
-              console.error('Evidence upload error:', uploadError);
-              throw Errors.storage('Failed to upload report evidence');
-            }
-
-            const { data: publicUrl } = supabase.storage
-              .from('reports-evidence')
-              .getPublicUrl(fileName);
-
-            uploadedEvidences.push({
-              fileName: file.name,
-              fileUrl: publicUrl.publicUrl,
-              mimeType: file.type,
-              fileSize: file.size,
-            });
-          } catch (fileError) {
-            console.error('Individual file upload error:', fileError);
-            if (fileError instanceof ApiError) {
-              throw fileError;
-            }
-            throw Errors.storage(
-              'Failed to upload one of the report evidence files',
-            );
-          }
+          const fileUrl = await uploadFile('reports-evidence', file);
+          uploadedEvidences.push({
+            fileName: file.name,
+            fileUrl,
+            mimeType: file.type,
+            fileSize: file.size,
+          });
         }
       }
 

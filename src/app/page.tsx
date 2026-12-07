@@ -1,14 +1,17 @@
-import { Badge } from '@/components/badge';
+import { ArticleCard } from '@/components/article/article-card';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import Carousel from '@/components/carousel';
 import { PublicHeader } from '@/components/public-header';
-import { Prisma } from '@/generated/prisma/client';
-import { PaymentStatus, ReportStatus } from '@/generated/prisma/enums';
+import {
+  ArticleStatus,
+  PaymentStatus,
+  ReportStatus,
+} from '@/generated/prisma/enums';
 import { auth } from '@/lib/auth/auth';
 import { prisma } from '@/lib/prisma';
+import type { ArticleListItem } from '@/types/article';
 import { headers } from 'next/headers';
-import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
 
@@ -20,10 +23,10 @@ type LandingPageData = {
   totalReports: number;
   totalConsultations: number;
   totalDonationAmount: number;
-  recentReports: Prisma.ReportGetPayload<{
-    include: { evidences: true };
-  }>[];
+  recentArticles: ArticleListItem[];
 };
+
+const toIso = (value: Date | null) => (value ? value.toISOString() : null);
 
 async function getLandingSession() {
   try {
@@ -43,7 +46,7 @@ async function getLandingSession() {
 
 async function getLandingPageData(): Promise<LandingPageData> {
   try {
-    const [totalReports, totalConsultations, paidDonations, recentReports] =
+    const [totalReports, totalConsultations, paidDonations, articles] =
       await Promise.all([
         prisma.report.count({ where: { status: ReportStatus.RESOLVED } }),
         prisma.consultation.count(),
@@ -53,19 +56,43 @@ async function getLandingPageData(): Promise<LandingPageData> {
               where: { paymentStatus: PaymentStatus.PAID },
             })
           : Promise.resolve(null),
-        prisma.report.findMany({
+        prisma.article.findMany({
           take: 3,
-          orderBy: { createdAt: 'desc' },
-          where: { isPublic: true, status: ReportStatus.RESOLVED },
-          include: { evidences: { take: 1 } },
+          where: { status: ArticleStatus.PUBLISHED },
+          orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+          select: {
+            id: true,
+            title: true,
+            summary: true,
+            categoryId: true,
+            imageUrl: true,
+            status: true,
+            publishedAt: true,
+            createdAt: true,
+            updatedAt: true,
+            category: true,
+          },
         }),
       ]);
+
+    // Same shape as the Article API response (dates as ISO strings).
+    const recentArticles: ArticleListItem[] = articles.map((article) => ({
+      ...article,
+      publishedAt: toIso(article.publishedAt),
+      createdAt: article.createdAt.toISOString(),
+      updatedAt: article.updatedAt.toISOString(),
+      category: {
+        ...article.category,
+        createdAt: article.category.createdAt.toISOString(),
+        updatedAt: article.category.updatedAt.toISOString(),
+      },
+    }));
 
     return {
       totalReports,
       totalConsultations,
       totalDonationAmount: Number(paidDonations?._sum.amount || 0),
-      recentReports,
+      recentArticles,
     };
   } catch (error) {
     console.error('Failed to fetch landing page data:', error);
@@ -73,7 +100,7 @@ async function getLandingPageData(): Promise<LandingPageData> {
       totalReports: 0,
       totalConsultations: 0,
       totalDonationAmount: 0,
-      recentReports: [],
+      recentArticles: [],
     };
   }
 }
@@ -86,7 +113,7 @@ export default async function LandingPage() {
     totalReports,
     totalConsultations,
     totalDonationAmount,
-    recentReports,
+    recentArticles,
   } = await getLandingPageData();
 
   const formattedDonations = new Intl.NumberFormat('id-ID', {
@@ -326,15 +353,15 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Recent Reports Section */}
+      {/* Recent Articles Section */}
       <section className="mx-auto max-w-[1440px] px-4 pb-20 pt-10 sm:px-6 md:px-12 md:pb-32 md:pt-16">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:mb-12">
           <h2 className="text-3xl font-black text-[#193c1f] md:text-4xl">
-            Recent Reports
+            Recent Articles
           </h2>
           <Link
             className="text-[#8ea087] font-bold flex items-center gap-2 hover:text-[#193c1f] transition-colors"
-            href={isLoggedIn ? '/publicreports' : '/login'}
+            href={isLoggedIn ? '/forums/articles' : '/login'}
           >
             View Archive
             <svg
@@ -353,92 +380,21 @@ export default async function LandingPage() {
             </svg>
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-          {recentReports.map((report) => (
-            <Link
-              key={report.id}
-              href={isLoggedIn ? `/publicreports/${report.id}` : '/login'}
-              className="block h-full outline-none"
-            >
-              <Card
-                data-purpose="report-card"
-                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl bg-white transition-all duration-300 hover:border-[#193c1f] hover:shadow-xl"
-              >
-                <div className="relative h-56 w-full shrink-0 overflow-hidden bg-[#f7f3ed]">
-                  {report.evidences && report.evidences.length > 0 ? (
-                    <Image
-                      src={report.evidences[0].fileUrl}
-                      alt={`Report #${report.id} image`}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[#8ea087]">
-                      <svg
-                        className="h-12 w-12"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.744c0 5.578 4.5 10.13 10.125 10.13 5.625 0 10.125-4.552 10.125-10.13 0-1.494-.273-2.925-.77-4.244a11.959 11.959 0 0 1-8.355-3.212Z"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        ></path>
-                      </svg>
-                    </div>
-                  )}
-                  <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                    <Badge className="bg-white/90 text-[#193c1f] backdrop-blur-sm border-0 font-bold shadow-sm">
-                      {report.category}
-                    </Badge>
-                    <Badge className="bg-[#193c1f]/90 text-white backdrop-blur-sm border-0 font-bold shadow-sm">
-                      {report.status}
-                    </Badge>
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#8ea087]">
-                    <span>#{String(report.id).padStart(4, '0')}</span>
-                    <span className="h-1 w-1 rounded-full bg-[#d0d5cb]" />
-                    <span className="truncate">
-                      {report.city}, {report.province}
-                    </span>
-                  </div>
-
-                  <h3 className="mb-3 line-clamp-2 text-xl font-black leading-tight text-[#193c1f] transition-colors group-hover:text-[#8ea087]">
-                    {report.title}
-                  </h3>
-
-                  <p className="mb-6 line-clamp-3 flex-1 text-sm font-medium leading-relaxed text-[#193c1f]/60">
-                    {report.description}
-                  </p>
-
-                  <div className="mt-auto flex items-center justify-center gap-2 rounded-2xl bg-[#f7f3ed] px-4 py-3 text-sm font-bold text-[#193c1f] transition-colors group-hover:bg-[#193c1f] group-hover:text-white">
-                    View Details
-                    <svg
-                      className="w-4 h-4 transition-transform group-hover:translate-x-1"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
-                      ></path>
-                    </svg>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        {recentArticles.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {recentArticles.map((article) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                href={isLoggedIn ? `/forums/articles/${article.id}` : '/login'}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-3xl bg-white p-8 text-center text-sm font-medium text-[#193c1f]/60">
+            No articles have been published yet.
+          </p>
+        )}
       </section>
 
       {/* Footer */}
