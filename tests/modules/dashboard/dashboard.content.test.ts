@@ -530,418 +530,533 @@ const psychologistBreakdown: PsychologistBreakdown[] = [
 ];
 
 describe('Dashboard logic - formatter utilities', () => {
-  it('formats rupiah with Indonesian currency format', () => {
-    expect(formatRupiah(50000)).toContain('50.000');
-  });
+  it('Dashboard logic - formatter utilities', async () => {
+    // 'formats rupiah with Indonesian currency format'
+    await (async () => {
+      expect(formatRupiah(50000)).toContain('50.000');
+    })();
 
-  it('formats zero rupiah correctly', () => {
-    expect(formatRupiah(0)).toContain('0');
-  });
+    // 'formats zero rupiah correctly'
+    await (async () => {
+      expect(formatRupiah(0)).toContain('0');
+    })();
 
-  it('formats large rupiah correctly', () => {
-    expect(formatRupiah(1500000)).toContain('1.500.000');
-  });
+    // 'formats large rupiah correctly'
+    await (async () => {
+      expect(formatRupiah(1500000)).toContain('1.500.000');
+    })();
 
-  it('formats date label in Indonesian format', () => {
-    expect(formatDateLabel('2026-01-01')).toContain('2026');
-  });
+    // 'formats date label in Indonesian format'
+    await (async () => {
+      expect(formatDateLabel('2026-01-01')).toContain('2026');
+    })();
 
-  it('formats BANK_TRANSFER payment method', () => {
-    expect(formatPaymentMethod('BANK_TRANSFER')).toBe('Bank Transfer');
-  });
+    // 'formats BANK_TRANSFER payment method'
+    await (async () => {
+      expect(formatPaymentMethod('BANK_TRANSFER')).toBe('Bank Transfer');
+    })();
 
-  it('formats CREDIT_CARD payment method', () => {
-    expect(formatPaymentMethod('CREDIT_CARD')).toBe('Credit Card');
-  });
+    // 'formats CREDIT_CARD payment method'
+    await (async () => {
+      expect(formatPaymentMethod('CREDIT_CARD')).toBe('Credit Card');
+    })();
 
-  it('formats EWALLET payment method', () => {
-    expect(formatPaymentMethod('EWALLET')).toBe('Ewallet');
-  });
+    // 'formats EWALLET payment method'
+    await (async () => {
+      expect(formatPaymentMethod('EWALLET')).toBe('Ewallet');
+    })();
 
-  it('formats report status label from snake case', () => {
-    expect(getReportStatusLabel('IN_REVIEW')).toBe('In Review');
+    // 'formats report status label from snake case'
+    await (async () => {
+      expect(getReportStatusLabel('IN_REVIEW')).toBe('In Review');
+    })();
   });
 });
 
 describe('Dashboard logic - report status and badge mapping', () => {
-  it('returns pending report badge class', () => {
-    expect(getReportBadgeClass('PENDING')).toContain('text-[#d1b698]');
-  });
+  it('Dashboard logic - report status and badge mapping', async () => {
+    // 'returns pending report badge class'
+    await (async () => {
+      expect(getReportBadgeClass('PENDING')).toContain('text-[#d1b698]');
+    })();
 
-  it('returns reviewed report badge class', () => {
-    expect(getReportBadgeClass('REVIEWED')).toContain('blue');
-  });
+    // 'returns reviewed report badge class'
+    await (async () => {
+      expect(getReportBadgeClass('REVIEWED')).toContain('blue');
+    })();
 
-  it('returns resolved report badge class', () => {
-    expect(getReportBadgeClass('RESOLVED')).toContain('green');
-  });
+    // 'returns resolved report badge class'
+    await (async () => {
+      expect(getReportBadgeClass('RESOLVED')).toContain('green');
+    })();
 
-  it('returns rejected report badge class', () => {
-    expect(getReportBadgeClass('REJECTED')).toContain('red');
-  });
+    // 'returns rejected report badge class'
+    await (async () => {
+      expect(getReportBadgeClass('REJECTED')).toContain('red');
+    })();
 
-  it('returns default report badge class for unknown status', () => {
-    expect(getReportBadgeClass('UNKNOWN')).toContain('text-[#193c1f]');
+    // 'returns default report badge class for unknown status'
+    await (async () => {
+      expect(getReportBadgeClass('UNKNOWN')).toContain('text-[#193c1f]');
+    })();
   });
 });
 
 describe('Dashboard logic - consultation status and badge mapping', () => {
-  it('returns scheduled consultation badge class', () => {
-    expect(getConsultationBadgeClass('SCHEDULED')).toContain('text-[#d1b698]');
-  });
+  it('Dashboard logic - consultation status and badge mapping', async () => {
+    // 'returns scheduled consultation badge class'
+    await (async () => {
+      expect(getConsultationBadgeClass('SCHEDULED')).toContain(
+        'text-[#d1b698]',
+      );
+    })();
 
-  it('returns ongoing consultation badge class', () => {
-    expect(getConsultationBadgeClass('ONGOING')).toContain('blue');
-  });
+    // 'returns ongoing consultation badge class'
+    await (async () => {
+      expect(getConsultationBadgeClass('ONGOING')).toContain('blue');
+    })();
 
-  it('returns completed consultation badge class', () => {
-    expect(getConsultationBadgeClass('COMPLETED')).toContain('green');
-  });
+    // 'returns completed consultation badge class'
+    await (async () => {
+      expect(getConsultationBadgeClass('COMPLETED')).toContain('green');
+    })();
 
-  it('returns cancelled consultation badge class', () => {
-    expect(getConsultationBadgeClass('CANCELLED')).toContain('red');
-  });
+    // 'returns cancelled consultation badge class'
+    await (async () => {
+      expect(getConsultationBadgeClass('CANCELLED')).toContain('red');
+    })();
 
-  it('returns default consultation badge class for unknown status', () => {
-    expect(getConsultationBadgeClass('UNKNOWN')).toContain('text-[#193c1f]');
+    // 'returns default consultation badge class for unknown status'
+    await (async () => {
+      expect(getConsultationBadgeClass('UNKNOWN')).toContain('text-[#193c1f]');
+    })();
   });
 });
 
 describe('Dashboard logic - donation status mapping', () => {
-  it('normalizes PAID as PAID', () => {
-    expect(normalizeDonationStatus('PAID')).toBe('PAID');
-  });
+  it('Dashboard logic - donation status mapping', async () => {
+    // 'normalizes PAID as PAID'
+    await (async () => {
+      expect(normalizeDonationStatus('PAID')).toBe('PAID');
+    })();
 
-  it('normalizes EXPIRED as FAILED', () => {
-    expect(normalizeDonationStatus('EXPIRED')).toBe('FAILED');
-  });
+    // 'normalizes EXPIRED as FAILED'
+    await (async () => {
+      expect(normalizeDonationStatus('EXPIRED')).toBe('FAILED');
+    })();
 
-  it('normalizes CANCELLED as FAILED', () => {
-    expect(normalizeDonationStatus('CANCELLED')).toBe('FAILED');
-  });
+    // 'normalizes CANCELLED as FAILED'
+    await (async () => {
+      expect(normalizeDonationStatus('CANCELLED')).toBe('FAILED');
+    })();
 
-  it('normalizes FAILED as FAILED', () => {
-    expect(normalizeDonationStatus('FAILED')).toBe('FAILED');
-  });
+    // 'normalizes FAILED as FAILED'
+    await (async () => {
+      expect(normalizeDonationStatus('FAILED')).toBe('FAILED');
+    })();
 
-  it('maps paid display status', () => {
-    expect(getDonationDisplayStatus('PAID')).toBe('PAID');
-  });
+    // 'maps paid display status'
+    await (async () => {
+      expect(getDonationDisplayStatus('PAID')).toBe('PAID');
+    })();
 
-  it('maps pending display status', () => {
-    expect(getDonationDisplayStatus('PENDING')).toBe('PENDING');
-  });
+    // 'maps pending display status'
+    await (async () => {
+      expect(getDonationDisplayStatus('PENDING')).toBe('PENDING');
+    })();
 
-  it('maps failed display status to canceled label group', () => {
-    expect(getDonationDisplayStatus('FAILED')).toBe('CANCELED');
+    // 'maps failed display status to canceled label group'
+    await (async () => {
+      expect(getDonationDisplayStatus('FAILED')).toBe('CANCELED');
+    })();
   });
 });
 
 describe('Dashboard logic - payment notice mapping', () => {
-  it('maps pending transaction to pending notice', () => {
-    expect(mapTransactionStatusToNotice('pending')).toBe('pending');
-  });
+  it('Dashboard logic - payment notice mapping', async () => {
+    // 'maps pending transaction to pending notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('pending')).toBe('pending');
+    })();
 
-  it('maps settlement transaction to success notice', () => {
-    expect(mapTransactionStatusToNotice('settlement')).toBe('success');
-  });
+    // 'maps settlement transaction to success notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('settlement')).toBe('success');
+    })();
 
-  it('maps capture transaction to success notice', () => {
-    expect(mapTransactionStatusToNotice('capture')).toBe('success');
-  });
+    // 'maps capture transaction to success notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('capture')).toBe('success');
+    })();
 
-  it('maps deny transaction to failed notice', () => {
-    expect(mapTransactionStatusToNotice('deny')).toBe('failed');
-  });
+    // 'maps deny transaction to failed notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('deny')).toBe('failed');
+    })();
 
-  it('maps failure transaction to failed notice', () => {
-    expect(mapTransactionStatusToNotice('failure')).toBe('failed');
-  });
+    // 'maps failure transaction to failed notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('failure')).toBe('failed');
+    })();
 
-  it('maps unknown transaction to null notice', () => {
-    expect(mapTransactionStatusToNotice('unknown')).toBeNull();
-  });
+    // 'maps unknown transaction to null notice'
+    await (async () => {
+      expect(mapTransactionStatusToNotice('unknown')).toBeNull();
+    })();
 
-  it('maps paid donation status to success notice', () => {
-    expect(mapDonationStatusToNotice('PAID')).toBe('success');
-  });
+    // 'maps paid donation status to success notice'
+    await (async () => {
+      expect(mapDonationStatusToNotice('PAID')).toBe('success');
+    })();
 
-  it('maps pending donation status to pending notice', () => {
-    expect(mapDonationStatusToNotice('PENDING')).toBe('pending');
-  });
+    // 'maps pending donation status to pending notice'
+    await (async () => {
+      expect(mapDonationStatusToNotice('PENDING')).toBe('pending');
+    })();
 
-  it('maps failed donation status to failed notice', () => {
-    expect(mapDonationStatusToNotice('FAILED')).toBe('failed');
+    // 'maps failed donation status to failed notice'
+    await (async () => {
+      expect(mapDonationStatusToNotice('FAILED')).toBe('failed');
+    })();
   });
 });
 
 describe('Dashboard logic - user reports filtering', () => {
-  it('returns all reports when query is empty', () => {
-    expect(filterUserReports(reports, '')).toHaveLength(2);
-  });
+  it('Dashboard logic - user reports filtering', async () => {
+    // 'returns all reports when query is empty'
+    await (async () => {
+      expect(filterUserReports(reports, '')).toHaveLength(2);
+    })();
 
-  it('filters user reports by title', () => {
-    expect(filterUserReports(reports, 'verbal')).toHaveLength(1);
-  });
+    // 'filters user reports by title'
+    await (async () => {
+      expect(filterUserReports(reports, 'verbal')).toHaveLength(1);
+    })();
 
-  it('filters user reports by status', () => {
-    expect(filterUserReports(reports, 'resolved')).toHaveLength(1);
-  });
+    // 'filters user reports by status'
+    await (async () => {
+      expect(filterUserReports(reports, 'resolved')).toHaveLength(1);
+    })();
 
-  it('filters user reports by id', () => {
-    expect(filterUserReports(reports, '2')[0].id).toBe(2);
-  });
+    // 'filters user reports by id'
+    await (async () => {
+      expect(filterUserReports(reports, '2')[0].id).toBe(2);
+    })();
 
-  it('returns empty array when user report query does not match', () => {
-    expect(filterUserReports(reports, 'tidakada')).toHaveLength(0);
+    // 'returns empty array when user report query does not match'
+    await (async () => {
+      expect(filterUserReports(reports, 'tidakada')).toHaveLength(0);
+    })();
   });
 });
 
 describe('Dashboard logic - admin reports filtering', () => {
-  it('returns all admin reports when query is empty', () => {
-    expect(filterAdminReports(reports, '')).toHaveLength(2);
-  });
+  it('Dashboard logic - admin reports filtering', async () => {
+    // 'returns all admin reports when query is empty'
+    await (async () => {
+      expect(filterAdminReports(reports, '')).toHaveLength(2);
+    })();
 
-  it('filters admin reports by user name', () => {
-    expect(filterAdminReports(reports, 'alya')).toHaveLength(1);
-  });
+    // 'filters admin reports by user name'
+    await (async () => {
+      expect(filterAdminReports(reports, 'alya')).toHaveLength(1);
+    })();
 
-  it('filters admin reports by user email', () => {
-    expect(filterAdminReports(reports, 'niki@mail')).toHaveLength(1);
-  });
+    // 'filters admin reports by user email'
+    await (async () => {
+      expect(filterAdminReports(reports, 'niki@mail')).toHaveLength(1);
+    })();
 
-  it('filters admin reports by province', () => {
-    expect(filterAdminReports(reports, 'jakarta')).toHaveLength(1);
-  });
+    // 'filters admin reports by province'
+    await (async () => {
+      expect(filterAdminReports(reports, 'jakarta')).toHaveLength(1);
+    })();
 
-  it('filters admin reports by category', () => {
-    expect(filterAdminReports(reports, 'physical')).toHaveLength(1);
+    // 'filters admin reports by category'
+    await (async () => {
+      expect(filterAdminReports(reports, 'physical')).toHaveLength(1);
+    })();
   });
 });
 
 describe('Dashboard logic - consultations filtering and sorting', () => {
-  it('filters user consultations by psychologist name', () => {
-    expect(filterUserConsultations(consultations, 'bima')).toHaveLength(1);
-  });
+  it('Dashboard logic - consultations filtering and sorting', async () => {
+    // 'filters user consultations by psychologist name'
+    await (async () => {
+      expect(filterUserConsultations(consultations, 'bima')).toHaveLength(1);
+    })();
 
-  it('filters user consultations by title', () => {
-    expect(filterUserConsultations(consultations, 'ketiga')).toHaveLength(1);
-  });
+    // 'filters user consultations by title'
+    await (async () => {
+      expect(filterUserConsultations(consultations, 'ketiga')).toHaveLength(1);
+    })();
 
-  it('filters user consultations by category', () => {
-    expect(filterUserConsultations(consultations, 'stress')).toHaveLength(1);
-  });
+    // 'filters user consultations by category'
+    await (async () => {
+      expect(filterUserConsultations(consultations, 'stress')).toHaveLength(1);
+    })();
 
-  it('filters user consultations by status', () => {
-    expect(filterUserConsultations(consultations, 'ongoing')).toHaveLength(1);
-  });
+    // 'filters user consultations by status'
+    await (async () => {
+      expect(filterUserConsultations(consultations, 'ongoing')).toHaveLength(1);
+    })();
 
-  it('sorts user consultations by status priority', () => {
-    const result = filterUserConsultations(consultations, '');
+    // 'sorts user consultations by status priority'
+    await (async () => {
+      const result = filterUserConsultations(consultations, '');
 
-    expect(result.map((item) => item.status)).toEqual([
-      'ONGOING',
-      'SCHEDULED',
-      'COMPLETED',
-    ]);
-  });
+      expect(result.map((item) => item.status)).toEqual([
+        'ONGOING',
+        'SCHEDULED',
+        'COMPLETED',
+      ]);
+    })();
 
-  it('filters admin consultations by patient email', () => {
-    expect(filterAdminConsultations(consultations, 'citra@mail')).toHaveLength(
-      1,
-    );
-  });
+    // 'filters admin consultations by patient email'
+    await (async () => {
+      expect(
+        filterAdminConsultations(consultations, 'citra@mail'),
+      ).toHaveLength(1);
+    })();
 
-  it('filters admin consultations by patient name', () => {
-    expect(filterAdminConsultations(consultations, 'niki')).toHaveLength(1);
-  });
+    // 'filters admin consultations by patient name'
+    await (async () => {
+      expect(filterAdminConsultations(consultations, 'niki')).toHaveLength(1);
+    })();
 
-  it('filters admin consultations by psychologist name', () => {
-    expect(filterAdminConsultations(consultations, 'aman')).toHaveLength(2);
+    // 'filters admin consultations by psychologist name'
+    await (async () => {
+      expect(filterAdminConsultations(consultations, 'aman')).toHaveLength(2);
+    })();
   });
 });
 
 describe('Dashboard logic - donation filtering', () => {
-  it('returns all donations when query is empty', () => {
-    expect(filterAdminDonations(donations, '')).toHaveLength(3);
-  });
+  it('Dashboard logic - donation filtering', async () => {
+    // 'returns all donations when query is empty'
+    await (async () => {
+      expect(filterAdminDonations(donations, '')).toHaveLength(3);
+    })();
 
-  it('filters donations by donor name', () => {
-    expect(filterAdminDonations(donations, 'niki')).toHaveLength(1);
-  });
+    // 'filters donations by donor name'
+    await (async () => {
+      expect(filterAdminDonations(donations, 'niki')).toHaveLength(1);
+    })();
 
-  it('filters donations by normalized payment status', () => {
-    expect(filterAdminDonations(donations, 'failed')).toHaveLength(1);
-  });
+    // 'filters donations by normalized payment status'
+    await (async () => {
+      expect(filterAdminDonations(donations, 'failed')).toHaveLength(1);
+    })();
 
-  it('filters donations by report title', () => {
-    expect(filterAdminDonations(donations, 'fisik')).toHaveLength(1);
-  });
+    // 'filters donations by report title'
+    await (async () => {
+      expect(filterAdminDonations(donations, 'fisik')).toHaveLength(1);
+    })();
 
-  it('filters donations by amount text', () => {
-    expect(filterAdminDonations(donations, '100000')).toHaveLength(1);
-  });
+    // 'filters donations by amount text'
+    await (async () => {
+      expect(filterAdminDonations(donations, '100000')).toHaveLength(1);
+    })();
 
-  it('handles platform donation with null report safely', () => {
-    expect(filterAdminDonations(donations, 'platform')).toHaveLength(1);
+    // 'handles platform donation with null report safely'
+    await (async () => {
+      expect(filterAdminDonations(donations, 'platform')).toHaveLength(1);
+    })();
   });
 });
 
 describe('Dashboard logic - psychologist breakdown filtering', () => {
-  it('returns all psychologist rows when query is empty', () => {
-    expect(filterPsychologistBreakdown(psychologistBreakdown, '')).toHaveLength(
-      2,
-    );
-  });
+  it('Dashboard logic - psychologist breakdown filtering', async () => {
+    // 'returns all psychologist rows when query is empty'
+    await (async () => {
+      expect(
+        filterPsychologistBreakdown(psychologistBreakdown, ''),
+      ).toHaveLength(2);
+    })();
 
-  it('filters psychologist breakdown by name', () => {
-    expect(
-      filterPsychologistBreakdown(psychologistBreakdown, 'aman'),
-    ).toHaveLength(1);
-  });
+    // 'filters psychologist breakdown by name'
+    await (async () => {
+      expect(
+        filterPsychologistBreakdown(psychologistBreakdown, 'aman'),
+      ).toHaveLength(1);
+    })();
 
-  it('filters psychologist breakdown by session count', () => {
-    expect(
-      filterPsychologistBreakdown(psychologistBreakdown, '3'),
-    ).toHaveLength(1);
-  });
+    // 'filters psychologist breakdown by session count'
+    await (async () => {
+      expect(
+        filterPsychologistBreakdown(psychologistBreakdown, '3'),
+      ).toHaveLength(1);
+    })();
 
-  it('filters psychologist breakdown by earnings', () => {
-    expect(
-      filterPsychologistBreakdown(psychologistBreakdown, '90000'),
-    ).toHaveLength(1);
-  });
+    // 'filters psychologist breakdown by earnings'
+    await (async () => {
+      expect(
+        filterPsychologistBreakdown(psychologistBreakdown, '90000'),
+      ).toHaveLength(1);
+    })();
 
-  it('filters psychologist breakdown by id', () => {
-    expect(
-      filterPsychologistBreakdown(psychologistBreakdown, 'psy-2'),
-    ).toHaveLength(1);
+    // 'filters psychologist breakdown by id'
+    await (async () => {
+      expect(
+        filterPsychologistBreakdown(psychologistBreakdown, 'psy-2'),
+      ).toHaveLength(1);
+    })();
   });
 });
 
 describe('Dashboard logic - pagination', () => {
-  it('calculates total pages correctly', () => {
-    expect(getTotalPages(25, 10)).toBe(3);
-  });
+  it('Dashboard logic - pagination', async () => {
+    // 'calculates total pages correctly'
+    await (async () => {
+      expect(getTotalPages(25, 10)).toBe(3);
+    })();
 
-  it('returns page 1 items', () => {
-    expect(paginate([1, 2, 3, 4, 5], 1, 2)).toEqual([1, 2]);
-  });
+    // 'returns page 1 items'
+    await (async () => {
+      expect(paginate([1, 2, 3, 4, 5], 1, 2)).toEqual([1, 2]);
+    })();
 
-  it('returns page 2 items', () => {
-    expect(paginate([1, 2, 3, 4, 5], 2, 2)).toEqual([3, 4]);
-  });
+    // 'returns page 2 items'
+    await (async () => {
+      expect(paginate([1, 2, 3, 4, 5], 2, 2)).toEqual([3, 4]);
+    })();
 
-  it('returns last page items', () => {
-    expect(paginate([1, 2, 3, 4, 5], 3, 2)).toEqual([5]);
-  });
+    // 'returns last page items'
+    await (async () => {
+      expect(paginate([1, 2, 3, 4, 5], 3, 2)).toEqual([5]);
+    })();
 
-  it('returns empty array for page outside range', () => {
-    expect(paginate([1, 2, 3], 5, 2)).toEqual([]);
+    // 'returns empty array for page outside range'
+    await (async () => {
+      expect(paginate([1, 2, 3], 5, 2)).toEqual([]);
+    })();
   });
 });
 
 describe('Dashboard logic - href builders', () => {
-  it('builds report href with status filter', () => {
-    expect(buildReportsHref('', 'PENDING')).toBe(
-      '/dashboard/admin/reports?status=PENDING',
-    );
-  });
+  it('Dashboard logic - href builders', async () => {
+    // 'builds report href with status filter'
+    await (async () => {
+      expect(buildReportsHref('', 'PENDING')).toBe(
+        '/dashboard/admin/reports?status=PENDING',
+      );
+    })();
 
-  it('builds report href with page value', () => {
-    expect(buildReportsHref('search=verbal', 'RESOLVED', 2)).toBe(
-      '/dashboard/admin/reports?search=verbal&status=RESOLVED&page=2',
-    );
-  });
+    // 'builds report href with page value'
+    await (async () => {
+      expect(buildReportsHref('search=verbal', 'RESOLVED', 2)).toBe(
+        '/dashboard/admin/reports?search=verbal&status=RESOLVED&page=2',
+      );
+    })();
 
-  it('removes report page value when page is 1', () => {
-    expect(buildReportsHref('search=verbal&page=5', 'PENDING', 1)).toBe(
-      '/dashboard/admin/reports?search=verbal&status=PENDING',
-    );
-  });
+    // 'removes report page value when page is 1'
+    await (async () => {
+      expect(buildReportsHref('search=verbal&page=5', 'PENDING', 1)).toBe(
+        '/dashboard/admin/reports?search=verbal&status=PENDING',
+      );
+    })();
 
-  it('builds consultation href with tab filter', () => {
-    expect(buildConsultationsHref('', 'active')).toBe(
-      '/dashboard/admin/consultations?tab=active',
-    );
-  });
+    // 'builds consultation href with tab filter'
+    await (async () => {
+      expect(buildConsultationsHref('', 'active')).toBe(
+        '/dashboard/admin/consultations?tab=active',
+      );
+    })();
 
-  it('builds consultation href with page value', () => {
-    expect(buildConsultationsHref('search=stress', 'history', 3)).toBe(
-      '/dashboard/admin/consultations?search=stress&tab=history&page=3',
-    );
-  });
+    // 'builds consultation href with page value'
+    await (async () => {
+      expect(buildConsultationsHref('search=stress', 'history', 3)).toBe(
+        '/dashboard/admin/consultations?search=stress&tab=history&page=3',
+      );
+    })();
 
-  it('builds donation href with default current filter', () => {
-    expect(buildDonationHref('', 5, 2026, 'all', {})).toBe(
-      '/dashboard/admin/donations?month=5&year=2026&status=all',
-    );
-  });
+    // 'builds donation href with default current filter'
+    await (async () => {
+      expect(buildDonationHref('', 5, 2026, 'all', {})).toBe(
+        '/dashboard/admin/donations?month=5&year=2026&status=all',
+      );
+    })();
 
-  it('builds donation href with status update', () => {
-    expect(buildDonationHref('', 5, 2026, 'all', { status: 'paid' })).toBe(
-      '/dashboard/admin/donations?month=5&year=2026&status=paid',
-    );
-  });
+    // 'builds donation href with status update'
+    await (async () => {
+      expect(buildDonationHref('', 5, 2026, 'all', { status: 'paid' })).toBe(
+        '/dashboard/admin/donations?month=5&year=2026&status=paid',
+      );
+    })();
 
-  it('builds donation href with month and year update', () => {
-    expect(
-      buildDonationHref('', 5, 2026, 'all', {
-        month: 6,
-        year: 2025,
-      }),
-    ).toBe('/dashboard/admin/donations?month=6&year=2025&status=all');
-  });
+    // 'builds donation href with month and year update'
+    await (async () => {
+      expect(
+        buildDonationHref('', 5, 2026, 'all', {
+          month: 6,
+          year: 2025,
+        }),
+      ).toBe('/dashboard/admin/donations?month=6&year=2025&status=all');
+    })();
 
-  it('builds donation href with page value', () => {
-    expect(buildDonationHref('search=niki', 5, 2026, 'paid', { page: 2 })).toBe(
-      '/dashboard/admin/donations?search=niki&month=5&year=2026&status=paid&page=2',
-    );
+    // 'builds donation href with page value'
+    await (async () => {
+      expect(
+        buildDonationHref('search=niki', 5, 2026, 'paid', { page: 2 }),
+      ).toBe(
+        '/dashboard/admin/donations?search=niki&month=5&year=2026&status=paid&page=2',
+      );
+    })();
   });
 });
 
 describe('Dashboard logic - summary calculations', () => {
-  it('calculates total donation amount', () => {
-    const total = donations.reduce((sum, item) => sum + item.amount, 0);
+  it('Dashboard logic - summary calculations', async () => {
+    // 'calculates total donation amount'
+    await (async () => {
+      const total = donations.reduce((sum, item) => sum + item.amount, 0);
 
-    expect(total).toBe(225000);
-  });
+      expect(total).toBe(225000);
+    })();
 
-  it('calculates paid donation amount only', () => {
-    const totalPaid = donations
-      .filter((item) => normalizeDonationStatus(item.paymentStatus) === 'PAID')
-      .reduce((sum, item) => sum + item.amount, 0);
+    // 'calculates paid donation amount only'
+    await (async () => {
+      const totalPaid = donations
+        .filter(
+          (item) => normalizeDonationStatus(item.paymentStatus) === 'PAID',
+        )
+        .reduce((sum, item) => sum + item.amount, 0);
 
-    expect(totalPaid).toBe(50000);
-  });
+      expect(totalPaid).toBe(50000);
+    })();
 
-  it('calculates platform share as 10 percent', () => {
-    const amount = 500000;
-    const platformShare = amount * 0.1;
+    // 'calculates platform share as 10 percent'
+    await (async () => {
+      const amount = 500000;
+      const platformShare = amount * 0.1;
 
-    expect(platformShare).toBe(50000);
-  });
+      expect(platformShare).toBe(50000);
+    })();
 
-  it('calculates psychologist share as 90 percent', () => {
-    const amount = 500000;
-    const psychologistShare = amount * 0.9;
+    // 'calculates psychologist share as 90 percent'
+    await (async () => {
+      const amount = 500000;
+      const psychologistShare = amount * 0.9;
 
-    expect(psychologistShare).toBe(450000);
-  });
+      expect(psychologistShare).toBe(450000);
+    })();
 
-  it('counts active consultations', () => {
-    const active = consultations.filter((item) =>
-      ['SCHEDULED', 'ONGOING'].includes(item.status),
-    );
+    // 'counts active consultations'
+    await (async () => {
+      const active = consultations.filter((item) =>
+        ['SCHEDULED', 'ONGOING'].includes(item.status),
+      );
 
-    expect(active).toHaveLength(2);
-  });
+      expect(active).toHaveLength(2);
+    })();
 
-  it('counts consultation history', () => {
-    const history = consultations.filter((item) =>
-      ['COMPLETED', 'CANCELLED'].includes(item.status),
-    );
+    // 'counts consultation history'
+    await (async () => {
+      const history = consultations.filter((item) =>
+        ['COMPLETED', 'CANCELLED'].includes(item.status),
+      );
 
-    expect(history).toHaveLength(1);
+      expect(history).toHaveLength(1);
+    })();
   });
 });

@@ -1,6 +1,11 @@
 import { AIService } from '@/modules/ai/ai.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// ai.client.ts membaca AI_SERVICE_API_KEY saat import, jadi harus di-set sebelum import.
+vi.hoisted(() => {
+  process.env.AI_SERVICE_API_KEY = 'test-ai-key';
+});
+
 const mocks = vi.hoisted(() => ({
   getReportsByIds: vi.fn(),
   getConsultationsByIds: vi.fn(),
@@ -58,7 +63,10 @@ describe('AIService - classify', () => {
       'http://localhost:8000/dashboard/admin/ai/classify',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AI-Service-Key': 'test-ai-key',
+        },
       }),
     );
   });
@@ -139,7 +147,7 @@ describe('AIService - classify', () => {
     expect(result).toEqual(mockResponseData);
   });
 
-  it('throws unprocessable error when FastApi service returns non-200', async () => {
+  it('throws 502 error when FastApi service returns non-200', async () => {
     vi.mocked(global.fetch).mockResolvedValueOnce({
       ok: false,
       status: 500,
@@ -147,9 +155,12 @@ describe('AIService - classify', () => {
         JSON.stringify({ detail: 'Classifier model not available' }),
     } as Response);
 
-    await expect(AIService.classify({ text: 'Tes error' })).rejects.toThrow(
-      'AI Classification failed: Classifier model not available',
-    );
+    await expect(
+      AIService.classify({ text: 'Tes error' }),
+    ).rejects.toMatchObject({
+      status: 502,
+      message: 'AI service returned HTTP 500',
+    });
   });
 });
 
