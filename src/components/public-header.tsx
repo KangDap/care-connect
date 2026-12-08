@@ -6,6 +6,7 @@ import { Logo } from '@/components/logo';
 import { useTranslation } from '@/components/providers/i18n-provider';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { authClient } from '@/lib/auth/auth-client';
+import { registrationEnabled } from '@/lib/auth/auth-mode';
 import { canViewPublicReports } from '@/lib/auth/public-reports-access';
 import { ChevronLeft, Menu, X } from 'lucide-react';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ function createPublicNavLinks(
     ...(showPublicReports
       ? [
           {
-            href: '/publicreports',
+            href: protectedHref('/publicreports'),
             activePath: '/publicreports',
             label: labels.publicReports,
           },
@@ -110,7 +111,8 @@ function PublicHeaderContent() {
       donate: t('header.donate'),
       campaign: t('header.campaign'),
     },
-    canViewPublicReports(userRole),
+    // Staff-only in the Unpad deployment, visible to everyone elsewhere.
+    registrationEnabled || canViewPublicReports(userRole),
   );
   const accountLink = getAccountLink(
     isLoggedIn,
