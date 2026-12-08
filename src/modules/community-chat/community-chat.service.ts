@@ -1,5 +1,5 @@
 import { Errors } from '@/lib/error';
-import { getSupabaseClient } from '@/lib/supabase';
+import { uploadFile } from '@/lib/storage';
 
 import { CommunityChatRepository } from './community-chat.repositories';
 import { CreateChannelDTO, SendMessageDTO } from './community-chat.types';
@@ -173,29 +173,8 @@ export const CommunityChatService = {
 
     // Handle file upload if present
     let finalMediaUrl = data.mediaUrl || null;
-    const supabase = getSupabaseClient();
-
-    if (data.media && supabase) {
-      const fileExt = data.media.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const fileData = await data.media.arrayBuffer();
-
-      const { error } = await supabase.storage
-        .from('community-chat-files')
-        .upload(fileName, fileData, {
-          contentType: data.media.type,
-        });
-
-      if (error) {
-        console.error('Community chat file upload error:', error);
-        throw Errors.storage('Failed to upload file');
-      }
-
-      const { data: publicUrl } = supabase.storage
-        .from('community-chat-files')
-        .getPublicUrl(fileName);
-
-      finalMediaUrl = publicUrl.publicUrl;
+    if (data.media) {
+      finalMediaUrl = await uploadFile('community-chat-files', data.media);
     }
 
     // Update last viewed on send
@@ -270,29 +249,11 @@ export const CommunityChatService = {
       throw Errors.forbidden('Only admins can create channels');
 
     let finalCoverUrl = data.coverUrl || null;
-    const supabase = getSupabaseClient();
-
-    if (data.coverImage && supabase) {
-      const fileExt = data.coverImage.name.split('.').pop();
-      const fileName = `channel-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const fileData = await data.coverImage.arrayBuffer();
-
-      const { error } = await supabase.storage
-        .from('community-chat-profile')
-        .upload(fileName, fileData, {
-          contentType: data.coverImage.type,
-        });
-
-      if (error) {
-        console.error('Community channel profile upload error:', error);
-        throw Errors.storage('Failed to upload cover image');
-      }
-
-      const { data: publicUrl } = supabase.storage
-        .from('community-chat-profile')
-        .getPublicUrl(fileName);
-
-      finalCoverUrl = publicUrl.publicUrl;
+    if (data.coverImage) {
+      finalCoverUrl = await uploadFile(
+        'community-chat-profile',
+        data.coverImage,
+      );
     }
 
     const channel = await CommunityChatRepository.createChannel({
@@ -329,29 +290,11 @@ export const CommunityChatService = {
     if (!existingChannel) throw Errors.notFound('Channel not found');
 
     let finalCoverUrl = data.coverUrl;
-    const supabase = getSupabaseClient();
-
-    if (data.coverImage && supabase) {
-      const fileExt = data.coverImage.name.split('.').pop();
-      const fileName = `channel-${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const fileData = await data.coverImage.arrayBuffer();
-
-      const { error } = await supabase.storage
-        .from('community-chat-profile')
-        .upload(fileName, fileData, {
-          contentType: data.coverImage.type,
-        });
-
-      if (error) {
-        console.error('Community channel profile upload error:', error);
-        throw Errors.storage('Failed to upload cover image');
-      }
-
-      const { data: publicUrl } = supabase.storage
-        .from('community-chat-profile')
-        .getPublicUrl(fileName);
-
-      finalCoverUrl = publicUrl.publicUrl;
+    if (data.coverImage) {
+      finalCoverUrl = await uploadFile(
+        'community-chat-profile',
+        data.coverImage,
+      );
     }
 
     return CommunityChatRepository.updateChannel(channelId, {

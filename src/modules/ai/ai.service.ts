@@ -1,5 +1,6 @@
 import { Errors } from '@/lib/error';
 
+import { callAIService } from './ai.client';
 import { AIRepository } from './ai.repositories';
 import {
   classifyInputSchema,
@@ -15,8 +16,6 @@ import type {
   StatisticalAnalysisResponseData,
   StratifiedSampleItem,
 } from './ai.type';
-
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 
 type SectionItem = {
   id: string | number;
@@ -149,32 +148,18 @@ export class AIService {
       }));
     }
 
-    const aiResponse = await fetch(
-      `${AI_SERVICE_URL}/dashboard/admin/ai/classify`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: validated.text,
-          items: itemsToClassify,
-        }),
-      },
-    );
-
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      let message = errorText;
-      try {
-        const json = JSON.parse(errorText);
-        message = json.detail || json.message || errorText;
-      } catch {
-        // Not valid JSON
-      }
-      throw Errors.unprocessable(`AI Classification failed: ${message}`);
+    if (itemsToClassify.length > 500) {
+      throw Errors.badRequest('At most 500 items can be classified at once');
     }
 
-    const data: ClassifyResponseData = await aiResponse.json();
-    return data;
+    return callAIService<ClassifyResponseData>('/dashboard/admin/ai/classify', {
+      text: validated.text,
+      items: itemsToClassify.map((item) => ({
+        ...item,
+        title: item.title?.slice(0, 5_000),
+        description: item.description?.slice(0, 20_000),
+      })),
+    });
   }
 
   private static calculateStartDate(period: PeriodFilter): Date | null {

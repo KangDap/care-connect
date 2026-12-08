@@ -1,5 +1,5 @@
 import { Errors } from '@/lib/error';
-import { getSupabaseClient } from '@/lib/supabase';
+import { uploadFile } from '@/lib/storage';
 
 import {
   createConsultationChat,
@@ -50,30 +50,8 @@ export const sendConsultationMessage = async (
 
   // 2. Upload media if present
   let mediaUrl: string | null = null;
-  const supabase = getSupabaseClient();
-
-  if (media && supabase) {
-    const fileExt = media.name.split('.').pop();
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-    const fileData = await media.arrayBuffer();
-
-    const { error } = await supabase.storage
-      .from('consultations-chat-files')
-      .upload(fileName, fileData, {
-        contentType: media.type,
-      });
-
-    if (error) {
-      console.error('Chat file upload error:', error);
-      throw Errors.storage('Failed to upload file');
-    }
-
-    const { data: publicUrl } = supabase.storage
-      .from('consultations-chat-files')
-      .getPublicUrl(fileName);
-
-    mediaUrl = publicUrl.publicUrl;
+  if (media) {
+    mediaUrl = await uploadFile('consultations-chat-files', media);
   }
 
   // 3. Create the message directly linked to the consultation

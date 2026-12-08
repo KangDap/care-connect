@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// ai.client.ts membaca AI_SERVICE_API_KEY saat import, jadi harus di-set sebelum import.
+vi.hoisted(() => {
+  process.env.AI_SERVICE_API_KEY = 'test-ai-key';
+});
+
 const mocks = vi.hoisted(() => ({
   headers: vi.fn(),
   getSession: vi.fn(),
@@ -1038,14 +1043,23 @@ describe('Dashboard Admin AI Analyze Route - /api/dashboard/admin/ai/analyze', (
     });
   });
 
-  it('POST forwards request to AI service and returns result', async () => {
+  it('POST loads reports from DB, forwards them to AI service and returns result', async () => {
     const { POST } = await import('@/app/api/dashboard/admin/ai/analyze/route');
 
     mockAdminSession();
 
+    mocks.reportFindMany.mockResolvedValue([
+      {
+        id: 1,
+        title: 'Laporan A',
+        description: 'Deskripsi laporan A',
+        category: 'PSYCHOLOGICAL',
+      },
+    ]);
+
     const aiResult = {
       status: 'success',
-      processed_count: 2,
+      processed_count: 1,
       transaction_count: 10,
       frequent_itemsets_count: 3,
       rules_count: 2,
@@ -1053,32 +1067,13 @@ describe('Dashboard Admin AI Analyze Route - /api/dashboard/admin/ai/analyze', (
       api_payload: {},
     };
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: vi.fn().mockResolvedValue(aiResult),
-      }),
-    );
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: vi.fn().mockResolvedValue(aiResult),
+    });
+    vi.stubGlobal('fetch', fetchMock);
 
-    const req = new Request(
-      'http://localhost:3000/api/dashboard/admin/ai/analyze',
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          reports: [
-            {
-              report_id: 1,
-              title: 'Laporan A',
-              description: 'Deskripsi laporan A',
-            },
-          ],
-          text_columns: ['title', 'description'],
-        }),
-      },
-    );
-
-    const res = await POST(req as never);
+    const res = await POST();
     const body = await res.json();
 
     expect(res.status).toBe(200);
@@ -1086,12 +1081,35 @@ describe('Dashboard Admin AI Analyze Route - /api/dashboard/admin/ai/analyze', (
       success: true,
       data: aiResult,
     });
+
+    // Data laporan diambil dari DB (maks 500), bukan dari body request
+    expect(mocks.reportFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 500 }),
+    );
+    expect(fetchMock.mock.calls[0][0]).toMatch(
+      /\/dashboard\/admin\/ai\/analyze$/,
+    );
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({
+      'X-AI-Service-Key': 'test-ai-key',
+    });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      reports: [
+        {
+          report_id: 1,
+          title: 'Laporan A',
+          description: 'Deskripsi laporan A',
+          category: 'PSYCHOLOGICAL',
+        },
+      ],
+      text_columns: ['title', 'description'],
+    });
   });
 
-  it('POST returns 500 when AI service returns error', async () => {
+  it('POST returns 502 when AI service returns error', async () => {
     const { POST } = await import('@/app/api/dashboard/admin/ai/analyze/route');
 
     mockAdminSession();
+    mocks.reportFindMany.mockResolvedValue([]);
 
     vi.stubGlobal(
       'fetch',
@@ -1102,18 +1120,10 @@ describe('Dashboard Admin AI Analyze Route - /api/dashboard/admin/ai/analyze', (
       }),
     );
 
-    const req = new Request(
-      'http://localhost:3000/api/dashboard/admin/ai/analyze',
-      {
-        method: 'POST',
-        body: JSON.stringify({}),
-      },
-    );
-
-    const res = await POST(req as never);
+    const res = await POST();
     const body = await res.json();
 
-    expect(res.status).toBe(500);
-    expect(body.error).toContain('AI Service returned 500');
+    expect(res.status).toBe(502);
+    expect(body.error).toBe('AI service returned HTTP 500');
   });
 });

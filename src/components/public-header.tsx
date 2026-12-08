@@ -6,6 +6,8 @@ import { Logo } from '@/components/logo';
 import { useTranslation } from '@/components/providers/i18n-provider';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { authClient } from '@/lib/auth/auth-client';
+import { registrationEnabled } from '@/lib/auth/auth-mode';
+import { canViewPublicReports } from '@/lib/auth/public-reports-access';
 import { ChevronLeft, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -16,15 +18,20 @@ const paymentEnabled = process.env.NEXT_PUBLIC_PAYMENT_ENABLED === 'true';
 function createPublicNavLinks(
   isLoggedIn: boolean,
   labels: Record<string, string>,
+  showPublicReports: boolean,
 ) {
   const protectedHref = (path: string) => (isLoggedIn ? path : '/login');
   const links = [
     { href: '/', activePath: '/', label: labels.home },
-    {
-      href: protectedHref('/publicreports'),
-      activePath: '/publicreports',
-      label: labels.publicReports,
-    },
+    ...(showPublicReports
+      ? [
+          {
+            href: protectedHref('/publicreports'),
+            activePath: '/publicreports',
+            label: labels.publicReports,
+          },
+        ]
+      : []),
     {
       href: protectedHref('/report'),
       activePath: '/report',
@@ -94,14 +101,19 @@ function PublicHeaderContent() {
 
   const fromDashboard = searchParams.get('from') === 'dashboard';
 
-  const navLinks = createPublicNavLinks(isLoggedIn, {
-    home: t('header.home'),
-    publicReports: t('header.publicReports'),
-    report: t('header.report'),
-    forum: t('header.forum'),
-    donate: t('header.donate'),
-    campaign: t('header.campaign'),
-  });
+  const navLinks = createPublicNavLinks(
+    isLoggedIn,
+    {
+      home: t('header.home'),
+      publicReports: t('header.publicReports'),
+      report: t('header.report'),
+      forum: t('header.forum'),
+      donate: t('header.donate'),
+      campaign: t('header.campaign'),
+    },
+    // Staff-only in the Unpad deployment, visible to everyone elsewhere.
+    registrationEnabled || canViewPublicReports(userRole),
+  );
   const accountLink = getAccountLink(
     isLoggedIn,
     t('header.dashboard'),

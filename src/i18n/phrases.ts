@@ -123,6 +123,7 @@ export const phraseTranslations = {
   'Fund mental health initiatives and support those in need.':
     'Dukung inisiatif kesehatan mental dan bantu mereka yang membutuhkan.',
   'Recent Reports': 'Laporan Terbaru',
+  'Recent Articles': 'Artikel Terbaru',
   'HealHub&apos;s CareConnect is dedicated to fostering a safe digital ecosystem for mental health and incident reporting.':
     'CareConnect dari HealHub berkomitmen membangun ekosistem digital yang aman untuk kesehatan mental dan pelaporan insiden.',
   "HealHub's CareConnect is dedicated to fostering a safe digital ecosystem for mental health and incident reporting.":

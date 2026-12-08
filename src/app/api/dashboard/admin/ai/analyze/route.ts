@@ -1,24 +1,9 @@
 import { auth } from '@/lib/auth/auth';
 import { ApiError, Errors } from '@/lib/error';
+import { callAIService } from '@/modules/ai/ai.client';
+import { AIRepository } from '@/modules/ai/ai.repositories';
 import { headers } from 'next/headers';
-import { NextRequest, NextResponse } from 'next/server';
-
-// Get AI Service URL from environment
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
-
-interface AnalyzeRequestBody {
-  reports?: Array<{
-    report_id: string | number;
-    title: string;
-    description: string;
-    category?: string;
-    province?: string;
-    city?: string;
-    district?: string;
-    incident_date?: string;
-  }>;
-  text_columns?: string[];
-}
+import { NextResponse } from 'next/server';
 
 interface AnalyzeResponse {
   status: string;
@@ -31,7 +16,7 @@ interface AnalyzeResponse {
   warnings?: string[];
 }
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
 
@@ -43,55 +28,23 @@ export async function POST(req: NextRequest) {
       throw Errors.forbidden('Admin role required to access AI analysis');
     }
 
-    // Parse request body
-    let body: AnalyzeRequestBody = {};
-    try {
-      body = await req.json();
-    } catch {
-      // Allow empty body (will trigger auto-fetch from Supabase)
-      body = {};
-    }
-
-    console.log(`[AI Analyze] Admin ${session.user.id} triggered analysis`);
-
-    // Forward request to FastAPI service
-    const aiResponse = await fetch(
-      `${AI_SERVICE_URL}/dashboard/admin/ai/analyze`,
+    const reports = await AIRepository.getReportsForAnalysis(500);
+    const analysisResult = await callAIService<AnalyzeResponse>(
+      '/dashboard/admin/ai/analyze',
       {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          reports: body.reports || [],
-          text_columns: body.text_columns || ['title', 'description'],
-        }),
+        reports: reports.map((report) => ({
+          report_id: report.id,
+          title: report.title.slice(0, 5_000),
+          description: report.description.slice(0, 20_000),
+          category: report.category,
+        })),
+        text_columns: ['title', 'description'],
       },
+      60_000,
     );
 
-    if (!aiResponse.ok) {
-      const errorData = await aiResponse.text();
-      console.error(
-        `[AI Analyze] FastAPI error: ${aiResponse.status} - ${errorData}`,
-      );
-
-      let parsedError = errorData;
-      try {
-        const json = JSON.parse(errorData);
-        parsedError = json.detail || json.message || errorData;
-      } catch {
-        // Not valid JSON, keep the original text
-      }
-
-      throw new Error(
-        `AI Service returned ${aiResponse.status}: ${parsedError || 'Unknown error'}`,
-      );
-    }
-
-    const analysisResult: AnalyzeResponse = await aiResponse.json();
-
     console.log(
-      `[AI Analyze] Success: processed=${analysisResult.processed_count}, ` +
+      `[AI Analyze] Success: report_count=${reports.length}, processed=${analysisResult.processed_count}, ` +
         `transactions=${analysisResult.transaction_count}, ` +
         `duration=${analysisResult.duration_ms.toFixed(2)}ms`,
     );

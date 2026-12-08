@@ -15,6 +15,17 @@ import React, {
 
 export type Language = 'en' | 'id';
 
+/** Indonesian is the default; English is the alternative in the toggle. */
+export const DEFAULT_LANGUAGE: Language = 'id';
+
+/**
+ * Language used for the first render. UI strings are written in English, so
+ * server HTML stays English and the switch to the stored or default language
+ * happens after hydration. Translating earlier changes text React has not
+ * hydrated yet and causes a hydration mismatch (React error #418).
+ */
+const SOURCE_LANGUAGE: Language = 'en';
+
 interface I18nContextProps {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -67,15 +78,20 @@ const shouldSkipTextNode = (node: Text) => {
 };
 
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>(SOURCE_LANGUAGE);
   const isApplyingTranslations = useRef(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('care-connect-lang');
-    if (stored === 'en' || stored === 'id') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLanguageState(stored);
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('care-connect-lang');
+    } catch {
+      // Storage can be blocked (private mode); fall back to the default.
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLanguageState(
+      stored === 'en' || stored === 'id' ? stored : DEFAULT_LANGUAGE,
+    );
   }, []);
 
   const setLanguage = (lang: Language) => {
