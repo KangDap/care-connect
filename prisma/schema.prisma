@@ -261,7 +261,6 @@ model Article {
   categoryId  Int             @map("category_id")
   imageUrl    String?         @map("image_url")
   ctaText     String          @map("cta_text") @db.VarChar(255)
-  author      String?         @db.VarChar(100)
   courseUrl   String          @map("course_url")
   status      ArticleStatus   @default(DRAFT)
   publishedAt DateTime?       @map("published_at")

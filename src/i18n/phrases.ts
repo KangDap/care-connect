@@ -123,6 +123,7 @@ export const phraseTranslations = {
   'Fund mental health initiatives and support those in need.':
     'Dukung inisiatif kesehatan mental dan bantu mereka yang membutuhkan.',
   'Recent Reports': 'Laporan Terbaru',
+  'Recent Articles': 'Artikel Terbaru',
   Author: 'Penulis',
   'e.g. Tim Psikolog CareConnect': 'contoh: Tim Psikolog CareConnect',
   'Author is required.': 'Penulis wajib diisi.',

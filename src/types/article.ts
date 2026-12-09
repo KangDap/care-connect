@@ -31,7 +31,8 @@ export interface ArticleDetail extends ArticleListItem {
   content: string;
   ctaText: string;
   courseUrl: string;
-  author: string | null;
+  /** Not stored by the backend yet (frontend-only practice field). */
+  author?: string | null;
 }
 
 export interface ArticleListData {
@@ -54,7 +55,6 @@ export interface CreateArticleRequest {
   imageUrl?: string | null;
   ctaText: string;
   courseUrl: string;
-  author?: string | null;
   status?: ArticleStatus;
 }
 

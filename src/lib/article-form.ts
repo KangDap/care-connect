@@ -9,6 +9,10 @@ import type {
   UpdateArticleRequest,
 } from '@/types/article';
 
+/**
+ * `author` is a frontend-only practice field (live coding FE-2): it is
+ * validated in the form but not sent, because the backend has no column for it.
+ */
 export interface ArticleFormValues {
   title: string;
   summary: string;
@@ -134,7 +138,6 @@ export function buildCreatePayload(
     imageUrl: imageUrl || null,
     ctaText: values.ctaText.trim(),
     courseUrl: values.courseUrl.trim(),
-    author: values.author.trim() || null,
     status,
   };
 }
@@ -160,8 +163,6 @@ export function buildUpdatePayload(
     payload.imageUrl = next.imageUrl ?? null;
   if (next.ctaText !== original.ctaText) payload.ctaText = next.ctaText;
   if (next.courseUrl !== original.courseUrl) payload.courseUrl = next.courseUrl;
-  if ((next.author ?? null) !== (original.author ?? null))
-    payload.author = next.author ?? null;
   if (status !== original.status) payload.status = status;
 
   return payload;
