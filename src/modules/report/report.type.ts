@@ -5,6 +5,7 @@ export interface CreateReportInput {
   title: string;
   category: 'PHYSICAL' | 'SEXUAL' | 'PSYCHOLOGICAL' | 'OTHER';
   incidentDate: Date;
+  incidentTime?: string | null;
   province: string;
   city: string;
   district: string;
@@ -19,6 +20,7 @@ export interface CreateReportRepositoryInput {
   title: string;
   category: 'PHYSICAL' | 'SEXUAL' | 'PSYCHOLOGICAL' | 'OTHER';
   incidentDate: Date;
+  incidentTime?: string | null;
   province: string;
   city: string;
   district: string;

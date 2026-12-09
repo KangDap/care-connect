@@ -30,6 +30,7 @@ export async function POST(req: Request) {
       category: report.category,
       status: report.status,
       incidentDate: report.incidentDate,
+      incidentTime: report.incidentTime,
       createdAt: report.createdAt,
     });
   } catch (error) {

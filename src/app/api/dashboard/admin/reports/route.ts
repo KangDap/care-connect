@@ -51,6 +51,7 @@ export async function GET(req: Request) {
         province: true,
         city: true,
         incidentDate: true,
+        incidentTime: true,
         createdAt: true,
         description: true,
         user: { select: { name: true, email: true } },
@@ -84,6 +85,7 @@ export async function GET(req: Request) {
       province: report.province,
       city: report.city,
       incidentDate: report.incidentDate.toISOString(),
+      incidentTime: report.incidentTime,
       createdAt: report.createdAt.toISOString(),
       description: report.description,
       user: report.user,
@@ -106,23 +108,47 @@ export async function PATCH(req: Request) {
   const { response } = await requireAdminSession();
   if (response) return response;
 
-  let body: { id?: number; status?: string };
+  let body: Record<string, unknown>;
 
   try {
-    body = await req.json();
+    const payload: unknown = await req.json();
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return fail('BAD_REQUEST', 'Request body must be a JSON object', 400);
+    }
+    body = payload as Record<string, unknown>;
   } catch {
     return fail('BAD_REQUEST', 'Invalid JSON body', 400);
   }
 
   const id = parsePositiveInt(body.id);
   const status = body.status;
+  const hasStatus = Object.hasOwn(body, 'status');
+  const hasIncidentTime = Object.hasOwn(body, 'incidentTime');
 
   if (!id) {
     return fail('BAD_REQUEST', 'id must be a positive integer', 400);
   }
 
-  if (!status || !isReportStatus(status)) {
+  if (!hasStatus && !hasIncidentTime) {
+    return fail('BAD_REQUEST', 'Provide status or incidentTime to update', 400);
+  }
+
+  if (hasStatus && (typeof status !== 'string' || !isReportStatus(status))) {
     return fail('BAD_REQUEST', 'Invalid report status', 400);
+  }
+
+  const incidentTime = body.incidentTime;
+  if (
+    hasIncidentTime &&
+    incidentTime !== null &&
+    (typeof incidentTime !== 'string' ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(incidentTime))
+  ) {
+    return fail(
+      'BAD_REQUEST',
+      'incidentTime must use HH:mm format (for example 14:30) or be null',
+      400,
+    );
   }
 
   const existing = await prisma.report.findUnique({
@@ -134,10 +160,15 @@ export async function PATCH(req: Request) {
     return fail('NOT_FOUND', 'Report not found', 404);
   }
 
+  const data = {
+    ...(hasStatus ? { status: status as ReportStatus } : {}),
+    ...(hasIncidentTime ? { incidentTime: incidentTime as string | null } : {}),
+  };
+
   const updated = await prisma.report.update({
     where: { id },
-    data: { status },
-    select: { id: true, status: true },
+    data,
+    select: { id: true, status: true, incidentTime: true },
   });
 
   return ok(updated);

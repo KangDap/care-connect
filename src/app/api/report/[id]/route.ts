@@ -28,6 +28,7 @@ export async function GET(_req: Request, { params }: RouteParams) {
         district: true,
         status: true,
         incidentDate: true,
+        incidentTime: true,
         description: true,
         isPublic: true,
         isAnonymous: true,

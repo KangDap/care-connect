@@ -45,6 +45,15 @@ const createReportSchema = z.object({
       validateIncidentDate,
       'Incident date must be in the past and within the last 5 years',
     ),
+  incidentTime: z
+    .union([
+      z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm, for example 14:30'),
+      z.literal(''),
+    ])
+    .optional()
+    .transform((value) => value || null),
   province: z
     .string()
     .min(1, 'Province is required')

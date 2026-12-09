@@ -103,6 +103,7 @@ model Report {
   createdAt    DateTime         @default(now()) @map("created_at")
   district     String           @db.VarChar(120)
   incidentDate DateTime         @map("incident_date") @db.Date
+  incidentTime String?          @map("incident_time") @db.VarChar(5)
   province     String           @db.VarChar(120)
   updatedAt    DateTime         @updatedAt @map("updated_at")
   donations     Donation[]

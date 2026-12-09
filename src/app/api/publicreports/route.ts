@@ -33,6 +33,7 @@ export async function GET(req: Request) {
         city: true,
         status: true,
         incidentDate: true,
+        incidentTime: true,
         description: true,
         createdAt: true,
         isPublic: true,
