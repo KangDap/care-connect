@@ -31,6 +31,7 @@ export interface ArticleDetail extends ArticleListItem {
   content: string;
   ctaText: string;
   courseUrl: string;
+  author: string | null;
 }
 
 export interface ArticleListData {
@@ -53,6 +54,7 @@ export interface CreateArticleRequest {
   imageUrl?: string | null;
   ctaText: string;
   courseUrl: string;
+  author?: string | null;
   status?: ArticleStatus;
 }
 

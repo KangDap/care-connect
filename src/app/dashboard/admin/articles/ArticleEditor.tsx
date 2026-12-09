@@ -224,6 +224,8 @@ export function ArticleEditor({
   });
 
   const submit = (status: ArticleStatus) => {
+    // Ignore repeated clicks or Enter presses while a save is in flight.
+    if (saveMutation.isPending) return;
     setFormError(null);
     const validation = validateArticleForm(values);
     setErrors(validation);
@@ -444,6 +446,26 @@ export function ArticleEditor({
                 <FieldError message={errors.title} />
                 <span className="ml-auto">
                   <CharCount value={values.title} max={ARTICLE_LIMITS.title} />
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <Input
+                label="Author"
+                value={values.author}
+                onChange={setField('author')}
+                placeholder="e.g. Tim Psikolog CareConnect"
+                autoComplete="off"
+                aria-invalid={Boolean(errors.author)}
+              />
+              <div className="mt-1 flex justify-between">
+                <FieldError message={errors.author} />
+                <span className="ml-auto">
+                  <CharCount
+                    value={values.author}
+                    max={ARTICLE_LIMITS.authorMax}
+                  />
                 </span>
               </div>
             </div>

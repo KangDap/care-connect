@@ -31,6 +31,8 @@ export const CREATE_ARTICLE_SCHEMA = z
     imageUrl: webUrl.nullable().optional(),
     ctaText: text(255),
     courseUrl: webUrl,
+    // Optional so existing API clients keep working; the admin form requires it.
+    author: z.string().trim().min(3).max(100).nullable().optional(),
     status: status.default('DRAFT'),
   })
   .strict();

@@ -17,6 +17,7 @@ export interface ArticleFormValues {
   imageUrl: string;
   ctaText: string;
   courseUrl: string;
+  author: string;
 }
 
 export type ArticleFormErrors = Partial<
@@ -29,6 +30,8 @@ export const ARTICLE_LIMITS = {
   content: 100_000,
   ctaText: 255,
   url: 2048,
+  authorMin: 3,
+  authorMax: 100,
 } as const;
 
 export const DEFAULT_CTA_TEXT = 'Pelajari lebih lanjut di Unpad Luhung';
@@ -41,6 +44,7 @@ export const emptyArticleForm = (): ArticleFormValues => ({
   imageUrl: '',
   ctaText: DEFAULT_CTA_TEXT,
   courseUrl: '',
+  author: '',
 });
 
 export const articleToFormValues = (
@@ -53,6 +57,7 @@ export const articleToFormValues = (
   imageUrl: article.imageUrl ?? '',
   ctaText: article.ctaText,
   courseUrl: article.courseUrl,
+  author: article.author ?? '',
 });
 
 /** Same URL rules as the backend: absolute http(s), no credentials, max 2048. */
@@ -104,6 +109,15 @@ export function validateArticleForm(
     errors.imageUrl = 'Use a full link starting with http:// or https://.';
   }
 
+  const author = values.author.trim();
+  if (!author) {
+    errors.author = 'Author is required.';
+  } else if (author.length < ARTICLE_LIMITS.authorMin) {
+    errors.author = `Author must be at least ${ARTICLE_LIMITS.authorMin} characters.`;
+  } else if (author.length > ARTICLE_LIMITS.authorMax) {
+    errors.author = `Author must be at most ${ARTICLE_LIMITS.authorMax} characters.`;
+  }
+
   return errors;
 }
 
@@ -120,6 +134,7 @@ export function buildCreatePayload(
     imageUrl: imageUrl || null,
     ctaText: values.ctaText.trim(),
     courseUrl: values.courseUrl.trim(),
+    author: values.author.trim() || null,
     status,
   };
 }
@@ -145,6 +160,8 @@ export function buildUpdatePayload(
     payload.imageUrl = next.imageUrl ?? null;
   if (next.ctaText !== original.ctaText) payload.ctaText = next.ctaText;
   if (next.courseUrl !== original.courseUrl) payload.courseUrl = next.courseUrl;
+  if ((next.author ?? null) !== (original.author ?? null))
+    payload.author = next.author ?? null;
   if (status !== original.status) payload.status = status;
 
   return payload;

@@ -27,6 +27,7 @@ const article: ArticleDetail = {
   imageUrl: null,
   ctaText: 'Pelajari lebih lanjut',
   courseUrl: 'https://example.com/course',
+  author: null,
   status: 'DRAFT',
   publishedAt: null,
   createdAt: '2026-10-17T02:30:00.000Z',
@@ -40,6 +41,7 @@ const validValues = (): ArticleFormValues => ({
   content: 'Isi',
   categoryId: '1',
   courseUrl: 'https://example.com/course',
+  author: 'Tim Psikolog',
 });
 
 describe('validateArticleForm', { tags: ['frontend'] }, () => {
@@ -54,6 +56,7 @@ describe('validateArticleForm', { tags: ['frontend'] }, () => {
     });
     expect(Object.keys(errors).sort()).toEqual(
       [
+        'author',
         'categoryId',
         'content',
         'courseUrl',
@@ -110,6 +113,7 @@ describe('payload builders', { tags: ['frontend'] }, () => {
       imageUrl: null,
       ctaText: 'Pelajari lebih lanjut di Unpad Luhung',
       courseUrl: 'https://example.com/course',
+      author: 'Tim Psikolog',
       status: 'PUBLISHED',
     });
   });
@@ -140,5 +144,32 @@ describe('payload builders', { tags: ['frontend'] }, () => {
     const base = articleToFormValues(article);
     expect(isFormDirty(base, { ...base })).toBe(false);
     expect(isFormDirty(base, { ...base, content: 'x' })).toBe(true);
+  });
+});
+
+describe('author field', { tags: ['frontend'] }, () => {
+  it('validates and sends the author', async () => {
+    // 'author is required, 3 to 100 characters after trimming'
+    expect(
+      validateArticleForm({ ...validValues(), author: '   ' }).author,
+    ).toBe('Author is required.');
+    expect(validateArticleForm({ ...validValues(), author: 'Al' }).author).toBe(
+      'Author must be at least 3 characters.',
+    );
+    expect(
+      validateArticleForm({ ...validValues(), author: 'a'.repeat(101) }).author,
+    ).toBe('Author must be at most 100 characters.');
+    expect(
+      validateArticleForm({ ...validValues(), author: 'a'.repeat(100) }).author,
+    ).toBeUndefined();
+
+    // 'old articles without an author open with an empty field'
+    expect(articleToFormValues(article).author).toBe('');
+
+    // 'update sends the author only when it changed'
+    const values = { ...articleToFormValues(article), author: ' Dr. Rina ' };
+    expect(buildUpdatePayload(article, values, 'DRAFT')).toEqual({
+      author: 'Dr. Rina',
+    });
   });
 });
